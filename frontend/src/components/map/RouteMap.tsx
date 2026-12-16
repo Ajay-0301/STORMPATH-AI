@@ -9,7 +9,7 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
-import { Flame, Layers, Maximize2 } from "lucide-react";
+import { Flame, Globe, Layers, Maximize2 } from "lucide-react";
 import type {
   Checkpoint,
   GeoLocation,
@@ -94,6 +94,9 @@ export const RouteMap: React.FC<RouteMapProps> = ({
   });
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [onlySelectedCheckpoints, setOnlySelectedCheckpoints] = useState(false);
+  const [mapStyle, setMapStyle] = useState<"satellite" | "street" | "terrain">(
+    "satellite"
+  );
   const [fitTrigger, setFitTrigger] = useState(0);
 
   useEffect(() => {
@@ -198,7 +201,34 @@ export const RouteMap: React.FC<RouteMapProps> = ({
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Map Basemap Switcher */}
+          <div className="flex items-center border-[1.5px] border-[#18120E] bg-[#FAF6EC]">
+            <span className="px-1.5 py-1 text-[#BA491B] border-r border-[#18120E]/20">
+              <Globe className="h-3.5 w-3.5" />
+            </span>
+            {(
+              [
+                ["satellite", "Satellite"],
+                ["street", "Street"],
+                ["terrain", "Terrain"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setMapStyle(id)}
+                className={`px-2 py-1 font-mono text-[10px] font-bold uppercase cursor-pointer transition-colors ${
+                  mapStyle === id
+                    ? "bg-[#18120E] text-[#FAF6EC]"
+                    : "text-[#18120E] hover:bg-[#EBE3CF]"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           {selectedRouteId && (
             <button
               type="button"
@@ -246,10 +276,30 @@ export const RouteMap: React.FC<RouteMapProps> = ({
           className="w-full h-full z-0"
           zoomControl={true}
         >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
-            url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          />
+          {mapStyle === "satellite" && (
+            <>
+              <TileLayer
+                attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              />
+              <TileLayer
+                attribution="Labels &copy; Esri"
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+              />
+            </>
+          )}
+          {mapStyle === "street" && (
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+          )}
+          {mapStyle === "terrain" && (
+            <TileLayer
+              attribution="Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, USGS"
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+            />
+          )}
 
           <FitBoundsController
             routes={routes}
