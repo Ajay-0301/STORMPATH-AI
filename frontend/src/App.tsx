@@ -10,6 +10,7 @@ import { RiskSummary } from "./components/analytics/RiskSummary";
 import { RiskTimeline } from "./components/analytics/RiskTimeline";
 import { RouteComparison } from "./components/analytics/RouteComparison";
 import { DepartureIntelligencePanel } from "./components/analytics/DepartureIntelligencePanel";
+import { CorridorAdvisoryBanner } from "./components/analytics/CorridorAdvisoryBanner";
 import { LoadSimulatorPanel } from "./components/analytics/LoadSimulatorPanel";
 import { TripAnalysisPanel } from "./components/analytics/TripAnalysisPanel";
 import { analyzeTrip, fetchHealthStatus } from "./services/api";
@@ -195,6 +196,11 @@ export function App() {
 
               {analysis && activeRoute && (
                 <>
+                  <CorridorAdvisoryBanner
+                    route={activeRoute}
+                    forecastOffsetHours={forecastOffsetHours}
+                    onLocateCheckpoint={handleSelectCheckpoint}
+                  />
                   <LoadSimulatorPanel
                     route={activeRoute}
                     tripSummary={analysis.trip_summary}
