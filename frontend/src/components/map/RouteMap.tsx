@@ -94,9 +94,9 @@ export const RouteMap: React.FC<RouteMapProps> = ({
   });
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [onlySelectedCheckpoints, setOnlySelectedCheckpoints] = useState(false);
-  const [mapStyle, setMapStyle] = useState<"satellite" | "street" | "terrain">(
-    "satellite"
-  );
+  const [mapStyle, setMapStyle] = useState<
+    "google_road" | "google_hybrid" | "google_terrain" | "osm"
+  >("google_road");
   const [fitTrigger, setFitTrigger] = useState(0);
 
   useEffect(() => {
@@ -209,9 +209,10 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             </span>
             {(
               [
-                ["satellite", "Satellite"],
-                ["street", "Street"],
-                ["terrain", "Terrain"],
+                ["google_road", "Google Map"],
+                ["google_hybrid", "Satellite"],
+                ["google_terrain", "Terrain"],
+                ["osm", "OSM"],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -276,28 +277,31 @@ export const RouteMap: React.FC<RouteMapProps> = ({
           className="w-full h-full z-0"
           zoomControl={true}
         >
-          {mapStyle === "satellite" && (
-            <>
-              <TileLayer
-                attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-              />
-              <TileLayer
-                attribution="Labels &copy; Esri"
-                url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-              />
-            </>
+          {mapStyle === "google_road" && (
+            <TileLayer
+              attribution="&copy; Google Maps"
+              url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
+              maxZoom={20}
+            />
           )}
-          {mapStyle === "street" && (
+          {mapStyle === "google_hybrid" && (
+            <TileLayer
+              attribution="&copy; Google Maps Satellite"
+              url="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
+              maxZoom={20}
+            />
+          )}
+          {mapStyle === "google_terrain" && (
+            <TileLayer
+              attribution="&copy; Google Maps Terrain"
+              url="https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}"
+              maxZoom={20}
+            />
+          )}
+          {mapStyle === "osm" && (
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
-          )}
-          {mapStyle === "terrain" && (
-            <TileLayer
-              attribution="Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, USGS"
-              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
             />
           )}
 
