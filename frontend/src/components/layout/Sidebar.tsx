@@ -13,6 +13,7 @@ interface SidebarProps {
   activeSection: NavSection;
   onSelect: (section: NavSection) => void;
   hasResults: boolean;
+  userRole?: string;
 }
 
 const NAV_ITEMS: {
@@ -63,7 +64,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeSection,
   onSelect,
   hasResults,
+  userRole,
 }) => {
+  const isDriver = userRole === "Lead Driver";
+  const visibleNavItems = isDriver
+    ? NAV_ITEMS.filter(
+        (item) =>
+          item.id === "command-center" || item.id === "weather-map"
+      ).map((item) =>
+        item.id === "command-center"
+          ? {
+              ...item,
+              label: "Cab Navigation",
+              subtitle: "Speed & Hazard Feed",
+            }
+          : item
+      )
+    : NAV_ITEMS;
+
   return (
     <aside className="w-68 shrink-0 border-r-[1.5px] border-[#18120E] bg-[#EBE3CF] flex flex-col justify-between hidden lg:flex">
       <div>
@@ -87,9 +105,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation */}
         <nav className="p-3.5 space-y-2">
           <div className="px-1 pb-1 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#574D3F]">
-            Sections
+            {isDriver ? "Driver Mode" : "Dispatcher Ops"}
           </div>
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeSection === item.id;
             return (

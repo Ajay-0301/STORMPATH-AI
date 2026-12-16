@@ -120,6 +120,7 @@ export function App() {
     role: string;
   }) => {
     setUser(loggedInUser);
+    setActiveSection("command-center");
     try {
       localStorage.setItem("stormpath_user", JSON.stringify(loggedInUser));
     } catch {
@@ -140,12 +141,15 @@ export function App() {
     return <LoginPage onLogin={handleLogin} />;
   }
 
+  const isDriver = user.role === "Lead Driver";
+
   return (
     <div className="min-h-screen bg-[#F4EFE3] text-[#18120E] flex">
       <Sidebar
         activeSection={activeSection}
         onSelect={setActiveSection}
         hasResults={Boolean(analysis)}
+        userRole={user.role}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -162,21 +166,40 @@ export function App() {
           <div className="border-b-[1.5px] border-[#18120E] pb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#BA491B]">
-                CORRIDOR RISK DISPATCH // LIVE TELEMETRY
+                {isDriver
+                  ? "CAB NAVIGATION // LEAD DRIVER MODE"
+                  : "CORRIDOR RISK DISPATCH // FLEET OPS"}
               </div>
               <h1 className="text-2xl sm:text-3xl leading-tight mt-1">
-                <span className="font-display text-[#18120E]">
-                  Route the{" "}
-                </span>
-                <span className="font-display text-[#BA491B]">Storm</span>
-                <span className="font-display text-[#18120E]">, Not </span>
-                <span className="font-editorial italic text-3xl sm:text-4xl text-[#1C5D3B]">
-                  Into It.
-                </span>
+                {isDriver ? (
+                  <>
+                    <span className="font-display text-[#18120E]">
+                      Drive the{" "}
+                    </span>
+                    <span className="font-display text-[#1C5D3B]">Safe</span>
+                    <span className="font-display text-[#18120E]"> </span>
+                    <span className="font-editorial italic text-3xl sm:text-4xl text-[#BA491B]">
+                      Corridor.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-display text-[#18120E]">
+                      Route the{" "}
+                    </span>
+                    <span className="font-display text-[#BA491B]">Storm</span>
+                    <span className="font-display text-[#18120E]">, Not </span>
+                    <span className="font-editorial italic text-3xl sm:text-4xl text-[#1C5D3B]">
+                      Into It.
+                    </span>
+                  </>
+                )}
               </h1>
             </div>
             <p className="font-editorial italic text-base text-[#574D3F] max-w-md">
-              Real-time alternative freight corridors, ETA-matched weather forecasts, and load-adjusted wind safety rules.
+              {isDriver
+                ? "Live cab speed advisories, checkpoint hazard alerts, and turn-by-turn storm avoidance."
+                : "Real-time alternative freight corridors, ETA-matched weather forecasts, and load-adjusted wind safety rules."}
             </p>
           </div>
 
@@ -242,11 +265,13 @@ export function App() {
                     forecastOffsetHours={forecastOffsetHours}
                     onLocateCheckpoint={handleSelectCheckpoint}
                   />
-                  <LoadSimulatorPanel
-                    route={activeRoute}
-                    tripSummary={analysis.trip_summary}
-                    forecastOffsetHours={forecastOffsetHours}
-                  />
+                  {!isDriver && (
+                    <LoadSimulatorPanel
+                      route={activeRoute}
+                      tripSummary={analysis.trip_summary}
+                      forecastOffsetHours={forecastOffsetHours}
+                    />
+                  )}
                   <RiskTimeline
                     route={activeRoute}
                     forecastOffsetHours={forecastOffsetHours}
