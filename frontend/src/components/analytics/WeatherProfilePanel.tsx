@@ -71,7 +71,13 @@ export const WeatherProfilePanel: React.FC<WeatherProfilePanelProps> = ({
 
     return {
       chartData: data,
-      extremes: { maxWind, maxRain, maxSnow, minTemp, maxTemp },
+      extremes: {
+        maxWind,
+        maxRain,
+        maxSnow,
+        minTemp: minTemp as number | null,
+        maxTemp: maxTemp as number | null,
+      },
     };
   }, [route, selectedOffset]);
 
