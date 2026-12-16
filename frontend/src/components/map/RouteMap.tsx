@@ -9,7 +9,7 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
-import { Flame, Globe, Layers, Maximize2 } from "lucide-react";
+import { CloudRain, Flame, Globe, Layers, Maximize2 } from "lucide-react";
 import type {
   Checkpoint,
   GeoLocation,
@@ -93,11 +93,25 @@ export const RouteMap: React.FC<RouteMapProps> = ({
     route_c: true,
   });
   const [showHeatmap, setShowHeatmap] = useState(true);
+  const [showRadar, setShowRadar] = useState(false);
+  const [radarPath, setRadarPath] = useState<string | null>(null);
   const [onlySelectedCheckpoints, setOnlySelectedCheckpoints] = useState(false);
   const [mapStyle, setMapStyle] = useState<
     "google_road" | "google_hybrid" | "google_terrain" | "osm"
   >("google_road");
   const [fitTrigger, setFitTrigger] = useState(0);
+
+  useEffect(() => {
+    fetch("https://api.rainviewer.com/public/weather-maps.json")
+      .then((r) => r.json())
+      .then((data) => {
+        const past = data?.radar?.past;
+        if (Array.isArray(past) && past.length > 0) {
+          setRadarPath(past[past.length - 1].path);
+        }
+      })
+      .catch(() => setRadarPath(null));
+  }, []);
 
   useEffect(() => {
     const next: Record<string, boolean> = {};
@@ -257,6 +271,22 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             Heatmap {showHeatmap ? "ON" : "OFF"}
           </button>
 
+          {radarPath && (
+            <button
+              type="button"
+              onClick={() => setShowRadar((v) => !v)}
+              className={`px-2.5 py-1 font-mono text-[10px] font-bold uppercase border-[1.5px] border-[#18120E] flex items-center gap-1.5 cursor-pointer ${
+                showRadar
+                  ? "bg-[#1C5D3B] text-[#FAF6EC]"
+                  : "bg-[#FAF6EC] text-[#18120E]"
+              }`}
+              title="Toggle live RainViewer precipitation radar"
+            >
+              <CloudRain className="h-3.5 w-3.5" />
+              Radar {showRadar ? "ON" : "OFF"}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setFitTrigger((n) => n + 1)}
@@ -302,6 +332,14 @@ export const RouteMap: React.FC<RouteMapProps> = ({
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
               url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+          )}
+          {showRadar && radarPath && (
+            <TileLayer
+              attribution="Radar &copy; RainViewer"
+              url={`https://tilecache.rainviewer.com${radarPath}/256/{z}/{x}/{y}/2/1_1.png`}
+              opacity={0.55}
+              zIndex={250}
             />
           )}
 

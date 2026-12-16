@@ -13,6 +13,7 @@ import { RouteComparison } from "./components/analytics/RouteComparison";
 import { DepartureIntelligencePanel } from "./components/analytics/DepartureIntelligencePanel";
 import { CorridorAdvisoryBanner } from "./components/analytics/CorridorAdvisoryBanner";
 import { LoadSimulatorPanel } from "./components/analytics/LoadSimulatorPanel";
+import { WeatherProfilePanel } from "./components/analytics/WeatherProfilePanel";
 import { TripAnalysisPanel } from "./components/analytics/TripAnalysisPanel";
 import { analyzeTrip, fetchHealthStatus } from "./services/api";
 import type {
@@ -294,15 +295,23 @@ export function App() {
                 onSelectRoute={setSelectedRouteId}
                 forecastOffsetHours={forecastOffsetHours}
                 highlightedCheckpointId={highlightedCheckpointId}
-                heightClass="h-[580px]"
+                heightClass="h-[520px]"
               />
-              {analysis && (
-                <ForecastSlider
-                  offsets={analysis.trip_summary.forecast_slider_hours}
-                  selectedOffset={forecastOffsetHours}
-                  onChangeOffset={setForecastOffsetHours}
-                  departureIso={analysis.trip_summary.departure_datetime}
-                />
+              {analysis && activeRoute && (
+                <>
+                  <ForecastSlider
+                    offsets={analysis.trip_summary.forecast_slider_hours}
+                    selectedOffset={forecastOffsetHours}
+                    onChangeOffset={setForecastOffsetHours}
+                    departureIso={analysis.trip_summary.departure_datetime}
+                  />
+                  <WeatherProfilePanel
+                    route={activeRoute}
+                    offsets={analysis.trip_summary.forecast_slider_hours}
+                    selectedOffset={forecastOffsetHours}
+                    onChangeOffset={setForecastOffsetHours}
+                  />
+                </>
               )}
             </div>
           )}
