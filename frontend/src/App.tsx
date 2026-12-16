@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { AlertCircle } from "lucide-react";
 import { Header } from "./components/layout/Header";
 import { Sidebar } from "./components/layout/Sidebar";
+import { LoginPage } from "./components/auth/LoginPage";
 import { TripForm } from "./components/trip/TripForm";
 import { RouteMap } from "./components/map/RouteMap";
 import { ForecastSlider } from "./components/analytics/ForecastSlider";
@@ -31,6 +32,18 @@ const LOADING_STAGES = [
 ];
 
 export function App() {
+  const [user, setUser] = useState<{
+    name: string;
+    email: string;
+    role: string;
+  } | null>(() => {
+    try {
+      const saved = localStorage.getItem("stormpath_user");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
   const [activeSection, setActiveSection] =
     useState<NavSection>("command-center");
   const [health, setHealth] = useState<HealthStatus | null>(null);
@@ -101,6 +114,32 @@ export function App() {
     setHighlightedCheckpointId(cp.checkpoint_id);
   };
 
+  const handleLogin = (loggedInUser: {
+    name: string;
+    email: string;
+    role: string;
+  }) => {
+    setUser(loggedInUser);
+    try {
+      localStorage.setItem("stormpath_user", JSON.stringify(loggedInUser));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    try {
+      localStorage.removeItem("stormpath_user");
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  if (!user) {
+    return <LoginPage onLogin={handleLogin} />;
+  }
+
   return (
     <div className="min-h-screen bg-[#F4EFE3] text-[#18120E] flex">
       <Sidebar
@@ -114,6 +153,8 @@ export function App() {
           health={health}
           activeSection={activeSection}
           onSelectSection={setActiveSection}
+          user={user}
+          onLogout={handleLogout}
         />
 
         <main className="flex-1 p-4 lg:p-6 space-y-5 overflow-y-auto">

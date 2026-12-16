@@ -1,20 +1,23 @@
 import React from "react";
-import { CloudLightning, Radio, ShieldCheck, User } from "lucide-react";
+import { CloudLightning, LogOut, ShieldCheck, User } from "lucide-react";
 import type { HealthStatus, NavSection } from "../../types/stormpath";
 
 interface HeaderProps {
   health: HealthStatus | null;
   activeSection: NavSection;
   onSelectSection: (section: NavSection) => void;
+  user?: { name: string; role: string } | null;
+  onLogout?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   health,
   activeSection,
   onSelectSection,
+  user,
+  onLogout,
 }) => {
   const backendOk = health?.status === "ok";
-  const weatherOk = health?.weather_api?.connected;
 
   return (
     <header className="h-14 shrink-0 border-b-[1.5px] border-[#18120E] bg-[#FAF6EC] px-4 lg:px-6 flex items-center justify-between gap-4">
@@ -70,31 +73,29 @@ export const Header: React.FC<HeaderProps> = ({
           <span>{backendOk ? "SYS ONLINE" : "CONNECTING"}</span>
         </div>
 
-        <div
-          className={`flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider border-[1.5px] border-[#18120E] ${
-            weatherOk
-              ? "bg-[#FAF6EC] text-[#1C5D3B]"
-              : "bg-[#EBE3CF] text-[#574D3F]"
-          }`}
-        >
-          <Radio className="h-3.5 w-3.5" />
-          <span>
-            {weatherOk
-              ? `${(health?.weather_api?.provider || "WEATHER").toUpperCase()} LIVE`
-              : "WX STANDBY"}
-          </span>
-        </div>
-
         <div className="flex items-center gap-2 pl-2.5 border-l-[1.5px] border-[#18120E]">
           <div className="h-7 w-7 bg-[#EBE3CF] border-[1.5px] border-[#18120E] flex items-center justify-center text-[#18120E]">
             <User className="h-3.5 w-3.5" />
           </div>
           <div className="hidden md:block leading-tight">
-            <div className="text-xs font-bold text-[#18120E]">Fleet Ops</div>
-            <div className="font-mono text-[10px] text-[#574D3F]">
-              CONSOLE_01
+            <div className="text-xs font-bold text-[#18120E]">
+              {user?.name || "Fleet Ops"}
+            </div>
+            <div className="font-mono text-[10px] text-[#574D3F] uppercase">
+              {user?.role || "CONSOLE_01"}
             </div>
           </div>
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              title="Sign Out"
+              className="ml-1 px-2 py-1 font-mono text-[10px] font-bold uppercase border-[1.5px] border-[#18120E] bg-[#EBE3CF] hover:bg-[#BA491B] hover:text-[#FAF6EC] flex items-center gap-1 cursor-pointer transition-colors"
+            >
+              <LogOut className="h-3 w-3" />
+              <span className="hidden sm:inline">EXIT</span>
+            </button>
+          )}
         </div>
       </div>
     </header>
