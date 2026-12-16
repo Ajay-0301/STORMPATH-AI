@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #f4efe3;
+    color: #18120e;
+  }
+
+  code,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+}
+
+.font-display {
+  font-family: "Archivo Black", "Inter", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+/* Neo-Brutalist / Print-Manifesto Surfaces */
+.brutal-card {
+  background-color: #ebe3cf;
+  border: 1.5px solid #18120e;
+  box-shadow: 4px 4px 0 #18120e;
+}
+
+.brutal-card-light {
+  background-color: #faf6ec;
+  border: 1.5px solid #18120e;
+  box-shadow: 4px 4px 0 #18120e;
+}
+
+.brutal-card-sm {
+  background-color: #ebe3cf;
+  border: 1.5px solid #18120e;
+  box-shadow: 2.5px 2.5px 0 #18120e;
+}
+
+.brutal-btn {
+  background-color: #ba491b;
+  color: #faf6ec;
+  border: 1.5px solid #18120e;
+  box-shadow: 3.5px 3.5px 0 #18120e;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+.brutal-btn:hover:not(:disabled) {
+  background-color: #a33d14;
+  transform: translate(-1px, -1px);
+  box-shadow: 4.5px 4.5px 0 #18120e;
+}
+.brutal-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1.5px 1.5px 0 #18120e;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #e7dfc8;
+}
+::-webkit-scrollbar-thumb {
+  background: #18120e;
+}
+
+/* Leaflet editorial paper popup overrides */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #faf6ec !important;
+  color: #18120e !important;
+  border: 1.5px solid #18120e !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #18120e !important;
+}
+.leaflet-popup-close-button {
+  color: #18120e !important;
+}
+.leaflet-container {
+  background: #e7dfc8 !important;
+  font-family: "Inter", system-ui, sans-serif !important;
+}
