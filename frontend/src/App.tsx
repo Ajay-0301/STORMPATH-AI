@@ -10,6 +10,7 @@ import { RiskSummary } from "./components/analytics/RiskSummary";
 import { RiskTimeline } from "./components/analytics/RiskTimeline";
 import { RouteComparison } from "./components/analytics/RouteComparison";
 import { DepartureIntelligencePanel } from "./components/analytics/DepartureIntelligencePanel";
+import { LoadSimulatorPanel } from "./components/analytics/LoadSimulatorPanel";
 import { TripAnalysisPanel } from "./components/analytics/TripAnalysisPanel";
 import { analyzeTrip, fetchHealthStatus } from "./services/api";
 import type {
@@ -193,12 +194,19 @@ export function App() {
               </div>
 
               {analysis && activeRoute && (
-                <RiskTimeline
-                  route={activeRoute}
-                  forecastOffsetHours={forecastOffsetHours}
-                  highlightedCheckpointId={highlightedCheckpointId}
-                  onSelectCheckpoint={handleSelectCheckpoint}
-                />
+                <>
+                  <LoadSimulatorPanel
+                    route={activeRoute}
+                    tripSummary={analysis.trip_summary}
+                    forecastOffsetHours={forecastOffsetHours}
+                  />
+                  <RiskTimeline
+                    route={activeRoute}
+                    forecastOffsetHours={forecastOffsetHours}
+                    highlightedCheckpointId={highlightedCheckpointId}
+                    onSelectCheckpoint={handleSelectCheckpoint}
+                  />
+                </>
               )}
             </motion.div>
           )}
