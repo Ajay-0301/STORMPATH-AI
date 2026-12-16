@@ -119,10 +119,12 @@ def _fetch_weatherapi_single(coord: Tuple[float, float]) -> Optional[Dict[str, A
             precip_in = float(hour.get("precip_in", 0.0))
             snow_cm = float(hour.get("snow_cm", 0.0))
             snow_in = cm_to_inches(snow_cm)
-            # If snowing, precip_in may include liquid equivalent; still preserve rain_in
-            rain_in_list.append(round(precip_in, 3))
+            temp_f = float(hour.get("temp_f", 0.0))
+            # WeatherAPI precip_in includes melted snow equivalent; avoid double-counting pure snow as rain
+            rain_in = 0.0 if (snow_cm > 0 and temp_f <= 32.0) else precip_in
+            rain_in_list.append(round(rain_in, 3))
             snow_in_list.append(snow_in)
-            temp_f_list.append(float(hour.get("temp_f", 0.0)))
+            temp_f_list.append(temp_f)
             conditions.append(
                 hour.get("condition", {}).get("text", "Unknown")
             )

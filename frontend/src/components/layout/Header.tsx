@@ -78,7 +78,11 @@ export const Header: React.FC<HeaderProps> = ({
           }`}
         >
           <Radio className="h-3.5 w-3.5" />
-          <span>{weatherOk ? "OPEN-METEO LIVE" : "WX STANDBY"}</span>
+          <span>
+            {weatherOk
+              ? `${(health?.weather_api?.provider || "WEATHER").toUpperCase()} LIVE`
+              : "WX STANDBY"}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 pl-2.5 border-l-[1.5px] border-[#18120E]">
