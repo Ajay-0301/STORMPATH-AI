@@ -1,6 +1,7 @@
 """Django settings for STORMPATH AI."""
 
 import os
+import secrets
 from pathlib import Path
 import dj_database_url
 from dotenv import load_dotenv
@@ -8,10 +9,7 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "django-insecure-stormpath-ai-local-dev-key-change-in-production",
-)
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip() or secrets.token_urlsafe(50)
 DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "yes")
 
 ALLOWED_HOSTS = [
@@ -136,3 +134,32 @@ NOMINATIM_USER_AGENT = os.getenv(
 )
 API_TIMEOUT_SECONDS = int(os.getenv("API_TIMEOUT_SECONDS", "15"))
 WEATHER_CACHE_TTL_SECONDS = int(os.getenv("WEATHER_CACHE_TTL_SECONDS", "900"))
+ROUTE_CACHE_TTL_SECONDS = int(os.getenv("ROUTE_CACHE_TTL_SECONDS", "1800"))
+NOMINATIM_AUTOCOMPLETE_CACHE_TTL_SECONDS = int(
+    os.getenv("NOMINATIM_AUTOCOMPLETE_CACHE_TTL_SECONDS", "3600")
+)
+NOMINATIM_SEARCH_URL = os.getenv(
+    "NOMINATIM_SEARCH_URL", "https://nominatim.openstreetmap.org/search"
+)
+ORS_DIRECTIONS_URL = os.getenv(
+    "ORS_DIRECTIONS_URL",
+    "https://api.openrouteservice.org/v2/directions/driving-hgv/geojson",
+)
+OSRM_ROUTE_URL = os.getenv(
+    "OSRM_ROUTE_URL", "https://router.project-osrm.org/route/v1/driving"
+)
+WEATHERAPI_FORECAST_URL = os.getenv(
+    "WEATHERAPI_FORECAST_URL", "https://api.weatherapi.com/v1/forecast.json"
+)
+WEATHERAPI_CURRENT_URL = os.getenv(
+    "WEATHERAPI_CURRENT_URL", "https://api.weatherapi.com/v1/current.json"
+)
+OPEN_METEO_FORECAST_URL = os.getenv(
+    "OPEN_METEO_FORECAST_URL", "https://api.open-meteo.com/v1/forecast"
+)
+WEATHER_HEALTH_CHECK_LATITUDE = float(
+    os.getenv("WEATHER_HEALTH_CHECK_LATITUDE", "37.77")
+)
+WEATHER_HEALTH_CHECK_LONGITUDE = float(
+    os.getenv("WEATHER_HEALTH_CHECK_LONGITUDE", "-122.41")
+)

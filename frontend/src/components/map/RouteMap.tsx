@@ -23,6 +23,28 @@ import {
   getCheckpointAtOffset,
 } from "../../utils/risk";
 
+const RAINVIEWER_API_URL =
+  import.meta.env.VITE_RAINVIEWER_API_URL ||
+  "https://api.rainviewer.com/public/weather-maps.json";
+const RAINVIEWER_TILE_URL =
+  import.meta.env.VITE_RAINVIEWER_TILE_URL ||
+  "https://tilecache.rainviewer.com";
+const GOOGLE_ROAD_TILE_URL =
+  import.meta.env.VITE_GOOGLE_ROAD_TILE_URL ||
+  "https://mt1.google.com/vt";
+const GOOGLE_HYBRID_TILE_URL =
+  import.meta.env.VITE_GOOGLE_HYBRID_TILE_URL ||
+  "https://mt1.google.com/vt";
+const GOOGLE_TERRAIN_TILE_URL =
+  import.meta.env.VITE_GOOGLE_TERRAIN_TILE_URL ||
+  "https://mt1.google.com/vt";
+const OSM_TILE_URL =
+  import.meta.env.VITE_OSM_TILE_URL ||
+  "https://tile.openstreetmap.org";
+const MAP_DEFAULT_LAT = Number(import.meta.env.VITE_MAP_DEFAULT_LAT || "39.7392");
+const MAP_DEFAULT_LON = Number(import.meta.env.VITE_MAP_DEFAULT_LON || "-104.9903");
+const MAP_DEFAULT_ZOOM = Number(import.meta.env.VITE_MAP_DEFAULT_ZOOM || "6");
+
 interface RouteMapProps {
   origin?: GeoLocation | null;
   destination?: GeoLocation | null;
@@ -102,7 +124,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
   const [fitTrigger, setFitTrigger] = useState(0);
 
   useEffect(() => {
-    fetch("https://api.rainviewer.com/public/weather-maps.json")
+    fetch(RAINVIEWER_API_URL)
       .then((r) => r.json())
       .then((data) => {
         const past = data?.radar?.past;
@@ -160,7 +182,7 @@ export const RouteMap: React.FC<RouteMapProps> = ({
 
   const defaultCenter: [number, number] = origin
     ? [origin.lat, origin.lon]
-    : [39.7392, -104.9903];
+    : [MAP_DEFAULT_LAT, MAP_DEFAULT_LON];
 
   return (
     <div className="brutal-card-light overflow-hidden">
@@ -303,41 +325,41 @@ export const RouteMap: React.FC<RouteMapProps> = ({
       <div className={`w-full ${heightClass} relative`}>
         <MapContainer
           center={defaultCenter}
-          zoom={6}
+          zoom={MAP_DEFAULT_ZOOM}
           className="w-full h-full z-0"
           zoomControl={true}
         >
           {mapStyle === "google_road" && (
             <TileLayer
               attribution="&copy; Google Maps"
-              url="https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"
+              url={`${GOOGLE_ROAD_TILE_URL}/lyrs=m&x={x}&y={y}&z={z}`}
               maxZoom={20}
             />
           )}
           {mapStyle === "google_hybrid" && (
             <TileLayer
               attribution="&copy; Google Maps Satellite"
-              url="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
+              url={`${GOOGLE_HYBRID_TILE_URL}/lyrs=y&x={x}&y={y}&z={z}`}
               maxZoom={20}
             />
           )}
           {mapStyle === "google_terrain" && (
             <TileLayer
               attribution="&copy; Google Maps Terrain"
-              url="https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}"
+              url={`${GOOGLE_TERRAIN_TILE_URL}/lyrs=p&x={x}&y={y}&z={z}`}
               maxZoom={20}
             />
           )}
           {mapStyle === "osm" && (
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              url={`${OSM_TILE_URL}/{z}/{x}/{y}.png`}
             />
           )}
           {showRadar && radarPath && (
             <TileLayer
               attribution="Radar &copy; RainViewer"
-              url={`https://tilecache.rainviewer.com${radarPath}/256/{z}/{x}/{y}/2/1_1.png`}
+              url={`${RAINVIEWER_TILE_URL}${radarPath}/256/{z}/{x}/{y}/2/1_1.png`}
               opacity={0.55}
               zIndex={250}
             />

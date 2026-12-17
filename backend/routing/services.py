@@ -58,7 +58,7 @@ def autocomplete_locations(query: str, limit: int = 5) -> List[Dict[str, Any]]:
     if cached is not None:
         return cached
 
-    url = "https://nominatim.openstreetmap.org/search"
+    url = settings.NOMINATIM_SEARCH_URL
     params = {
         "q": cleaned,
         "format": "jsonv2",
@@ -91,7 +91,11 @@ def autocomplete_locations(query: str, limit: int = 5) -> List[Dict[str, Any]]:
         for item in data
         if "lat" in item and "lon" in item
     ]
-    cache.set(key, results, timeout=3600)
+    cache.set(
+        key,
+        results,
+        timeout=settings.NOMINATIM_AUTOCOMPLETE_CACHE_TTL_SECONDS,
+    )
     return results
 
 
@@ -116,7 +120,7 @@ def _fetch_ors_routes(
     origin: Dict[str, float], destination: Dict[str, float]
 ) -> List[Dict[str, Any]]:
     """Fetch up to 3 alternative routes from OpenRouteService."""
-    url = "https://api.openrouteservice.org/v2/directions/driving-hgv/geojson"
+    url = settings.ORS_DIRECTIONS_URL
     headers = {
         "Authorization": settings.ORS_API_KEY,
         "Content-Type": "application/json",
@@ -173,7 +177,7 @@ def _fetch_osrm_routes(
     coords_str = (
         f"{origin['lon']},{origin['lat']};{destination['lon']},{destination['lat']}"
     )
-    url = f"https://router.project-osrm.org/route/v1/driving/{coords_str}"
+    url = f"{settings.OSRM_ROUTE_URL}/{coords_str}"
     params = {
         "alternatives": "3",
         "overview": "full",
@@ -271,7 +275,7 @@ def fetch_alternative_routes(
         "available_count": len(routes),
         "limitation_note": limitation_note,
     }
-    cache.set(key, result, timeout=1800)
+    cache.set(key, result, timeout=settings.ROUTE_CACHE_TTL_SECONDS)
     return result
 
 

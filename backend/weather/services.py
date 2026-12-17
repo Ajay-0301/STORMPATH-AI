@@ -81,7 +81,7 @@ def _fetch_weatherapi_single(coord: Tuple[float, float]) -> Optional[Dict[str, A
     if not api_key:
         return None
 
-    url = "https://api.weatherapi.com/v1/forecast.json"
+    url = settings.WEATHERAPI_FORECAST_URL
     params = {
         "key": api_key,
         "q": f"{lat:.4f},{lon:.4f}",
@@ -152,7 +152,7 @@ def _fetch_open_meteo_batch(
     if not coords:
         return []
 
-    url = "https://api.open-meteo.com/v1/forecast"
+    url = settings.OPEN_METEO_FORECAST_URL
     params = {
         "latitude": ",".join(f"{lat:.4f}" for lat, _ in coords),
         "longitude": ",".join(f"{lon:.4f}" for _, lon in coords),
@@ -372,8 +372,15 @@ def check_weather_api_health() -> Dict[str, Any]:
     if api_key:
         try:
             resp = requests.get(
-                "https://api.weatherapi.com/v1/current.json",
-                params={"key": api_key, "q": "37.77,-122.41", "aqi": "no"},
+                settings.WEATHERAPI_CURRENT_URL,
+                params={
+                    "key": api_key,
+                    "q": (
+                        f"{settings.WEATHER_HEALTH_CHECK_LATITUDE:.2f},"
+                        f"{settings.WEATHER_HEALTH_CHECK_LONGITUDE:.2f}"
+                    ),
+                    "aqi": "no",
+                },
                 timeout=5,
             )
             return {
@@ -392,10 +399,10 @@ def check_weather_api_health() -> Dict[str, Any]:
 
     try:
         resp = requests.get(
-            "https://api.open-meteo.com/v1/forecast",
+            settings.OPEN_METEO_FORECAST_URL,
             params={
-                "latitude": 37.77,
-                "longitude": -122.41,
+                "latitude": settings.WEATHER_HEALTH_CHECK_LATITUDE,
+                "longitude": settings.WEATHER_HEALTH_CHECK_LONGITUDE,
                 "hourly": "wind_speed_10m",
                 "forecast_days": 1,
             },
