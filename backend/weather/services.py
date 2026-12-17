@@ -171,7 +171,13 @@ def _fetch_open_meteo_batch(
         resp.raise_for_status()
         payload = resp.json()
     except requests.RequestException:
-        return [None] * len(coords)
+        return [
+            {
+                "provider_error": "Open-Meteo weather provider unavailable",
+                "hourly": {},
+            }
+            for _ in coords
+        ]
 
     if isinstance(payload, list):
         return payload
@@ -257,7 +263,29 @@ def extract_weather_at_timestamp(
     Supports both WeatherAPI-normalized payloads and Open-Meteo payloads.
     Explicitly marks forecast_available=False if data is missing or out of range.
     """
-    if not forecast_data or "hourly" not in forecast_data:
+    if not forecast_data:
+        return {
+            "forecast_available": False,
+            "forecast_timestamp": None,
+            "wind_mph": None,
+            "rain_in_hr": None,
+            "snow_in_hr": None,
+            "temperature_f": None,
+            "weather_condition": "Weather Provider Unavailable",
+        }
+
+    if forecast_data.get("provider_error"):
+        return {
+            "forecast_available": False,
+            "forecast_timestamp": None,
+            "wind_mph": None,
+            "rain_in_hr": None,
+            "snow_in_hr": None,
+            "temperature_f": None,
+            "weather_condition": forecast_data["provider_error"],
+        }
+
+    if "hourly" not in forecast_data:
         return {
             "forecast_available": False,
             "forecast_timestamp": None,

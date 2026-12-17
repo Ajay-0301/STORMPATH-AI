@@ -97,6 +97,10 @@ def evaluate_checkpoint_risk(
         or rain_in_hr is None
         or snow_in_hr is None
     ):
+        unavailable_reason = (
+            "Weather provider data is unavailable. "
+            "Risk cannot be verified for this checkpoint."
+        )
         return {
             "forecast_available": False,
             "original_wind_risk": RISK_UNAVAILABLE,
@@ -106,7 +110,7 @@ def evaluate_checkpoint_risk(
             "final_risk": RISK_UNAVAILABLE,
             "risk_score": None,
             "load_override_applied": False,
-            "explanation": "Forecast data is unavailable for this checkpoint arrival time.",
+            "explanation": unavailable_reason,
         }
 
     original_wind_risk = classify_wind(wind_mph)

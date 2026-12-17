@@ -130,7 +130,7 @@ export const RiskSummary: React.FC<RiskSummaryProps> = ({
         <div className="flex items-start gap-2 bg-[#EBE3CF] text-[#18120E] border border-[#18120E] px-3 py-2 text-[11px] font-medium">
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#BA491B]" />
           <span>
-            {a.unavailable_checkpoints} checkpoint(s) fall outside the available forecast window and are explicitly marked Unavailable.
+            {a.unavailable_checkpoints} checkpoint(s) could not be weather-verified. They are marked Unavailable and must not be treated as Low risk.
           </span>
         </div>
       )}

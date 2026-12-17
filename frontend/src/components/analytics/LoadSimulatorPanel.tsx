@@ -108,11 +108,13 @@ export const LoadSimulatorPanel: React.FC<LoadSimulatorPanelProps> = ({
     let noTravelMiles = 0;
     let overrideCount = 0;
     let peakWind = 0;
+    let hasAvailableWind = false;
 
     for (const rawCp of route.checkpoints) {
       const cp = getCheckpointAtOffset(rawCp, forecastOffsetHours);
       if (cp.wind_mph !== null && cp.wind_mph > peakWind) {
         peakWind = cp.wind_mph;
+        hasAvailableWind = true;
       }
       const { finalRisk, overridden } = simulateCheckpointWithLoad(
         cp,
@@ -130,6 +132,7 @@ export const LoadSimulatorPanel: React.FC<LoadSimulatorPanelProps> = ({
       noTravelMiles: Number(noTravelMiles.toFixed(1)),
       overrideCount,
       peakWind: Number(peakWind.toFixed(1)),
+      hasAvailableWind,
     };
   }, [route, simLoad, forecastOffsetHours]);
 
@@ -220,7 +223,9 @@ export const LoadSimulatorPanel: React.FC<LoadSimulatorPanelProps> = ({
           <div className="flex justify-between font-mono text-[9px] text-[#574D3F]">
             <span>10,000 lb</span>
             <span className="text-[#18120E] font-bold">
-              Peak Wind: {simStats.peakWind} mph (Overrides at ≥35 mph)
+              {simStats.hasAvailableWind
+                ? `Peak Wind: ${simStats.peakWind} mph (Overrides at ≥35 mph)`
+                : "Peak Wind: Unavailable"}
             </span>
             <span>80,000 lb</span>
           </div>

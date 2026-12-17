@@ -75,6 +75,7 @@ def analyze_route_risk(
         "affected_checkpoints": affected_checkpoints,
         "unavailable_checkpoints": unavailable_checkpoints,
         "has_no_travel": risk_miles[RISK_NO_TRAVEL] > 0,
+        "weather_verification_complete": unavailable_checkpoints == 0,
     }
 
 
@@ -121,6 +122,11 @@ def rank_routes(routes: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     fastest_duration = min(r["analytics"]["duration_minutes"] for r in sorted_routes)
     extra_minutes = round(best_a["duration_minutes"] - fastest_duration, 1)
+    weather_verification_complete = all(
+        r["analytics"].get("weather_verification_complete", True)
+        for r in sorted_routes
+    )
+    safe_to_travel = not all_no_travel and weather_verification_complete
 
     reasons: List[str] = []
     if all_no_travel:
@@ -134,6 +140,15 @@ def rank_routes(routes: List[Dict[str, Any]]) -> Dict[str, Any]:
         )
     else:
         headline = f"RECOMMENDED ROUTE: {best['name'].upper()}"
+        if not weather_verification_complete:
+            headline = (
+                f"CONDITIONAL ROUTE: {best['name'].upper()} "
+                "(WEATHER VERIFICATION INCOMPLETE)"
+            )
+            reasons.append(
+                "Weather data is unavailable for one or more checkpoints. "
+                "This route selection is provisional and must not be treated as travel authorization."
+            )
         if some_no_travel:
             no_travel_names = [
                 r["name"] for r in sorted_routes if r["analytics"]["has_no_travel"]
@@ -177,7 +192,7 @@ def rank_routes(routes: List[Dict[str, Any]]) -> Dict[str, Any]:
         "recommended_route_name": best["name"],
         "headline": headline,
         "all_routes_no_travel": all_no_travel,
-        "safe_to_travel": not all_no_travel,
+        "safe_to_travel": safe_to_travel,
         "reasons": reasons,
     }
 

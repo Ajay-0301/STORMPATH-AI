@@ -137,6 +137,17 @@ class RouteRankingTests(TestCase):
         self.assertTrue(res["all_routes_no_travel"])
         self.assertFalse(res["recommendation"]["safe_to_travel"])
 
+    def test_incomplete_weather_verification_is_not_safe_to_travel(self):
+        r_a = self._make_route("route_a", "Route A", 0, 0.0, 0.0, 0.0, 120.0)
+        r_a["analytics"]["weather_verification_complete"] = False
+        r_a["analytics"]["unavailable_checkpoints"] = 5
+        r_b = self._make_route("route_b", "Route B", 0, 0.0, 0.0, 0.0, 115.0)
+        r_b["analytics"]["weather_verification_complete"] = False
+        r_b["analytics"]["unavailable_checkpoints"] = 3
+        res = rank_routes([r_a, r_b])
+        self.assertFalse(res["recommendation"]["safe_to_travel"])
+        self.assertIn("WEATHER VERIFICATION INCOMPLETE", res["recommendation"]["headline"])
+
 
 class RoutingAndWeatherUtilityTests(TestCase):
     def test_checkpoint_generation_and_partial_final_segment(self):
@@ -192,6 +203,17 @@ class RoutingAndWeatherUtilityTests(TestCase):
         out_dt = datetime(2026, 12, 25, 8, 0, tzinfo=timezone.utc)
         missing = extract_weather_at_timestamp(sample_forecast, out_dt)
         self.assertFalse(missing["forecast_available"])
+
+    def test_weather_provider_error_is_explicitly_unavailable(self):
+        provider_error = {
+            "provider_error": "Open-Meteo weather provider unavailable",
+            "hourly": {},
+        }
+        dt = datetime(2026, 12, 17, 8, 0, tzinfo=timezone.utc)
+        wx = extract_weather_at_timestamp(provider_error, dt)
+        self.assertFalse(wx["forecast_available"])
+        self.assertEqual(wx["wind_mph"], None)
+        self.assertIn("provider unavailable", wx["weather_condition"].lower())
 
 
 class ApiErrorHandlingTests(TestCase):

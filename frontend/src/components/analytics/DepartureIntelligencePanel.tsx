@@ -86,7 +86,7 @@ export const DepartureIntelligencePanel: React.FC<
 
               {!opt.forecast_complete && (
                 <div className="mt-2 font-mono text-[9px] uppercase text-[#BA491B] font-bold">
-                  Partial forecast window
+                  Weather verification incomplete
                 </div>
               )}
             </div>
