@@ -241,9 +241,7 @@ def fetch_alternative_routes(
         try:
             routes = _fetch_ors_routes(origin, destination)
         except requests.RequestException:
-            provider_note = (
-                "OpenRouteService request failed; fell back to OSRM driving router."
-            )
+            routes = []
 
     if not routes:
         try:
