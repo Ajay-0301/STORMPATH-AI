@@ -15,8 +15,8 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
-  const [email, setEmail] = useState("dispatch@stormpath.ai");
-  const [password, setPassword] = useState("stormpath2026");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [role, setRole] = useState<"Fleet Dispatcher" | "Lead Driver">(
     "Fleet Dispatcher"
   );

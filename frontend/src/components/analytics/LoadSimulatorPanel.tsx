@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Check, Copy, Gauge, Scale, Wind } from "lucide-react";
+import { Check, Copy, Gauge, Scale } from "lucide-react";
 import type {
   Checkpoint,
   RiskLevel,
@@ -54,14 +54,13 @@ function classifySnow(s: number): RiskLevel {
 
 function simulateCheckpointWithLoad(
   cp: Checkpoint,
-  simulatedLoadLb: number,
-  extraGustMph: number
+  simulatedLoadLb: number
 ): { finalRisk: RiskLevel; overridden: boolean } {
   if (!cp.forecast_available || cp.wind_mph === null) {
     return { finalRisk: cp.final_risk, overridden: false };
   }
 
-  const effectiveWind = cp.wind_mph + extraGustMph;
+  const effectiveWind = cp.wind_mph;
   const baseWindRisk = classifyWind(effectiveWind);
   let windRisk = baseWindRisk;
   let overridden = false;
@@ -97,7 +96,6 @@ export const LoadSimulatorPanel: React.FC<LoadSimulatorPanelProps> = ({
   const [simLoad, setSimLoad] = useState<number>(
     Math.round(tripSummary.load_weight_lb)
   );
-  const [extraGustMph, setExtraGustMph] = useState<number>(0);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -113,13 +111,12 @@ export const LoadSimulatorPanel: React.FC<LoadSimulatorPanelProps> = ({
 
     for (const rawCp of route.checkpoints) {
       const cp = getCheckpointAtOffset(rawCp, forecastOffsetHours);
-      if (cp.wind_mph !== null && cp.wind_mph + extraGustMph > peakWind) {
-        peakWind = cp.wind_mph + extraGustMph;
+      if (cp.wind_mph !== null && cp.wind_mph > peakWind) {
+        peakWind = cp.wind_mph;
       }
       const { finalRisk, overridden } = simulateCheckpointWithLoad(
         cp,
-        simLoad,
-        extraGustMph
+        simLoad
       );
       if (overridden) overrideCount += 1;
       if (finalRisk === "Severe") severeMiles += cp.segment_miles;
@@ -134,7 +131,7 @@ export const LoadSimulatorPanel: React.FC<LoadSimulatorPanelProps> = ({
       overrideCount,
       peakWind: Number(peakWind.toFixed(1)),
     };
-  }, [route, simLoad, extraGustMph, forecastOffsetHours]);
+  }, [route, simLoad, forecastOffsetHours]);
 
   const handleCopyBrief = async () => {
     const hazards = route.checkpoints
@@ -183,20 +180,6 @@ export const LoadSimulatorPanel: React.FC<LoadSimulatorPanelProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setExtraGustMph((g) => (g === 0 ? 25 : 0))}
-            className={`px-2.5 py-1 font-mono text-[10px] font-bold uppercase border-[1.5px] border-[#18120E] flex items-center gap-1 cursor-pointer ${
-              extraGustMph > 0
-                ? "bg-[#BA491B] text-[#FAF6EC]"
-                : "bg-[#FAF6EC] text-[#18120E] hover:bg-[#DFD5BC]"
-            }`}
-            title="Simulate +25 mph storm gust along the route to test load thresholds"
-          >
-            <Wind className="h-3 w-3" />
-            {extraGustMph > 0 ? "+25 MPH GUST ON" : "TEST +25 MPH GUST"}
-          </button>
-
           <button
             type="button"
             onClick={handleCopyBrief}

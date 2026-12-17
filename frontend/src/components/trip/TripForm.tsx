@@ -26,8 +26,8 @@ export const TripForm: React.FC<TripFormProps> = ({
   loading,
   loadingStage,
 }) => {
-  const [origin, setOrigin] = useState("Denver, CO");
-  const [destination, setDestination] = useState("Cheyenne, WY");
+  const [origin, setOrigin] = useState("");
+  const [destination, setDestination] = useState("");
   const [originCoords, setOriginCoords] = useState<{
     lat: number;
     lon: number;
@@ -48,7 +48,7 @@ export const TripForm: React.FC<TripFormProps> = ({
 
   const [departureDate, setDepartureDate] = useState(defaultDate);
   const [departureTime, setDepartureTime] = useState(defaultTime);
-  const [loadWeight, setLoadWeight] = useState("35000");
+  const [loadWeight, setLoadWeight] = useState("");
   const [interval, setInterval] = useState<10 | 25 | 50>(10);
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -265,7 +265,8 @@ export const TripForm: React.FC<TripFormProps> = ({
               step={500}
               value={loadWeight}
               onChange={(e) => setLoadWeight(e.target.value)}
-              className="w-full bg-[#FAF6EC] border-[1.5px] border-[#18120E] pl-8 pr-2 py-1.5 text-xs font-mono font-bold text-[#18120E] focus:outline-none"
+              placeholder="e.g. 35000"
+              className="w-full bg-[#FAF6EC] border-[1.5px] border-[#18120E] pl-8 pr-2 py-1.5 text-xs font-mono font-bold text-[#18120E] placeholder:text-[#8A7F6D] placeholder:font-normal focus:outline-none"
             />
           </div>
         </div>
