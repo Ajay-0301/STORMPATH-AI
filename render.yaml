@@ -13,10 +13,40 @@ services:
         generateValue: true
       - key: ALLOWED_HOSTS
         value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CORS_ALLOW_ALL_ORIGINS
+        value: "False"
       - key: DATABASE_URL
         fromDatabase:
           name: stormpath-ai-db
           property: connectionString
+      - key: ROUTING_USER_AGENT
+        value: "StormpathAI/1.0 (logistics-routing-intelligence)"
+      - key: API_TIMEOUT_SECONDS
+        value: "15"
+      - key: WEATHER_CACHE_TTL_SECONDS
+        value: "900"
+      - key: ROUTE_CACHE_TTL_SECONDS
+        value: "1800"
+      - key: GEOCODING_CACHE_TTL_SECONDS
+        value: "3600"
+      - key: OPEN_METEO_API_URL
+        value: "https://api.open-meteo.com/v1/forecast"
+      - key: GEOCODING_API_URL
+        value: "https://geocoding-api.open-meteo.com/v1/search"
+      - key: ORS_DIRECTIONS_URL
+        value: "https://api.openrouteservice.org/v2/directions/driving-hgv/geojson"
+      - key: OSRM_ROUTE_URL
+        value: "https://router.project-osrm.org/route/v1/driving"
+      - key: WEATHERAPI_FORECAST_URL
+        value: "https://api.weatherapi.com/v1/forecast.json"
+      - key: WEATHERAPI_CURRENT_URL
+        value: "https://api.weatherapi.com/v1/current.json"
+      - key: WEATHER_HEALTH_CHECK_LATITUDE
+        value: "37.77"
+      - key: WEATHER_HEALTH_CHECK_LONGITUDE
+        value: "-122.41"
 
 databases:
   - name: stormpath-ai-db

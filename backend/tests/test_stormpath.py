@@ -1,7 +1,7 @@
 """Comprehensive unit tests for STORMPATH AI risk engine, routing, weather, and APIs."""
 
 from datetime import datetime, timedelta, timezone
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -15,6 +15,7 @@ from risk_engine.calculator import (
 from risk_engine.route_analyzer import analyze_route_risk, rank_routes
 from routing.services import (
     RoutingServiceError,
+    autocomplete_locations,
     generate_checkpoints,
     haversine_miles,
 )
@@ -150,6 +151,45 @@ class RouteRankingTests(TestCase):
 
 
 class RoutingAndWeatherUtilityTests(TestCase):
+    @patch("routing.services.cache")
+    @patch("routing.services.requests.get")
+    def test_open_meteo_geocoding_results_are_normalized(
+        self, mock_get, mock_cache
+    ):
+        mock_cache.get.return_value = None
+        response = Mock()
+        response.json.return_value = {
+            "results": [
+                {
+                    "name": "Denver",
+                    "admin1": "Colorado",
+                    "admin2": "Denver",
+                    "country": "United States",
+                    "latitude": 39.73915,
+                    "longitude": -104.9847,
+                    "feature_code": "PPLA",
+                }
+            ]
+        }
+        mock_get.return_value = response
+
+        results = autocomplete_locations("Denver, CO", limit=1)
+
+        self.assertEqual(
+            results,
+            [
+                {
+                    "display_name": "Denver, Colorado, United States",
+                    "lat": 39.73915,
+                    "lon": -104.9847,
+                    "type": "PPLA",
+                }
+            ],
+        )
+        self.assertEqual(mock_get.call_args.kwargs["params"]["name"], "Denver, CO")
+        self.assertEqual(mock_get.call_args.kwargs["params"]["count"], 1)
+        mock_cache.set.assert_called_once()
+
     def test_checkpoint_generation_and_partial_final_segment(self):
         coords = [[37.7749, -122.4194], [38.0, -122.0], [38.5816, -121.4944]]
         dep = datetime(2026, 12, 15, 8, 0, tzinfo=timezone.utc)

@@ -9,7 +9,7 @@ from .services import RoutingServiceError, autocomplete_locations
 
 @api_view(["GET"])
 def geocode_autocomplete(request):
-    """Return debounced location suggestions from Nominatim."""
+    """Return debounced location suggestions from Open-Meteo geocoding."""
     query = request.query_params.get("q", "").strip()
     if len(query) < 2:
         return Response({"results": []})

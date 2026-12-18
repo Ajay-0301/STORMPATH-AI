@@ -140,8 +140,9 @@ Open `http://localhost:5173`.
 
 ## 8. Deployment
 
-- **Backend (Render)**: `render.yaml` and `backend/Procfile` are preconfigured for Gunicorn + PostgreSQL + WhiteNoise.
-- **Frontend (Vercel)**: `frontend/vercel.json` is preconfigured for SPA routing. Set `VITE_API_BASE_URL` to your deployed Render backend URL and add the Vercel domain to `CORS_ALLOWED_ORIGINS` on Render.
+- **Backend (Render)**: `render.yaml` and `backend/Procfile` are preconfigured for Gunicorn + PostgreSQL + WhiteNoise. During deployment, provide the frontend's full Vercel origin (for example, `https://your-project.vercel.app`) for `CORS_ALLOWED_ORIGINS`; add additional origins comma-separated. Render generates `SECRET_KEY` and supplies `DATABASE_URL`.
+- **Frontend (Vercel)**: `frontend/vercel.json` is preconfigured for SPA routing. Set `VITE_API_BASE_URL` to the deployed Render backend URL in the Vercel project environment.
+- **Weather provider**: Open-Meteo works without a key. Configure `WEATHERAPI_KEY` in Render if you want WeatherAPI as a fallback/provider instead.
 
 ---
 

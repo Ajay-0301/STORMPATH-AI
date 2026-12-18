@@ -152,7 +152,7 @@ def _fetch_open_meteo_batch(
     if not coords:
         return []
 
-    url = settings.OPEN_METEO_FORECAST_URL
+    url = settings.OPEN_METEO_API_URL
     params = {
         "latitude": ",".join(f"{lat:.4f}" for lat, _ in coords),
         "longitude": ",".join(f"{lon:.4f}" for _, lon in coords),
@@ -427,7 +427,7 @@ def check_weather_api_health() -> Dict[str, Any]:
 
     try:
         resp = requests.get(
-            settings.OPEN_METEO_FORECAST_URL,
+            settings.OPEN_METEO_API_URL,
             params={
                 "latitude": settings.WEATHER_HEALTH_CHECK_LATITUDE,
                 "longitude": settings.WEATHER_HEALTH_CHECK_LONGITUDE,

@@ -126,20 +126,24 @@ REST_FRAMEWORK = {
     ],
 }
 
-# External API Configuration
+# External API configuration
 ORS_API_KEY = os.getenv("ORS_API_KEY", "").strip()
 WEATHERAPI_KEY = os.getenv("WEATHERAPI_KEY", "").strip()
-NOMINATIM_USER_AGENT = os.getenv(
-    "NOMINATIM_USER_AGENT", "StormpathAI/1.0 (logistics-routing-intelligence)"
+ROUTING_USER_AGENT = os.getenv(
+    "ROUTING_USER_AGENT", "StormpathAI/1.0 (logistics-routing-intelligence)"
 )
 API_TIMEOUT_SECONDS = int(os.getenv("API_TIMEOUT_SECONDS", "15"))
 WEATHER_CACHE_TTL_SECONDS = int(os.getenv("WEATHER_CACHE_TTL_SECONDS", "900"))
 ROUTE_CACHE_TTL_SECONDS = int(os.getenv("ROUTE_CACHE_TTL_SECONDS", "1800"))
-NOMINATIM_AUTOCOMPLETE_CACHE_TTL_SECONDS = int(
-    os.getenv("NOMINATIM_AUTOCOMPLETE_CACHE_TTL_SECONDS", "3600")
+GEOCODING_CACHE_TTL_SECONDS = int(
+    os.getenv(
+        "GEOCODING_CACHE_TTL_SECONDS",
+        os.getenv("NOMINATIM_AUTOCOMPLETE_CACHE_TTL_SECONDS", "3600"),
+    )
 )
-NOMINATIM_SEARCH_URL = os.getenv(
-    "NOMINATIM_SEARCH_URL", "https://nominatim.openstreetmap.org/search"
+GEOCODING_API_URL = os.getenv(
+    "GEOCODING_API_URL",
+    "https://geocoding-api.open-meteo.com/v1/search",
 )
 ORS_DIRECTIONS_URL = os.getenv(
     "ORS_DIRECTIONS_URL",
@@ -154,8 +158,9 @@ WEATHERAPI_FORECAST_URL = os.getenv(
 WEATHERAPI_CURRENT_URL = os.getenv(
     "WEATHERAPI_CURRENT_URL", "https://api.weatherapi.com/v1/current.json"
 )
-OPEN_METEO_FORECAST_URL = os.getenv(
-    "OPEN_METEO_FORECAST_URL", "https://api.open-meteo.com/v1/forecast"
+OPEN_METEO_API_URL = os.getenv(
+    "OPEN_METEO_API_URL",
+    os.getenv("OPEN_METEO_FORECAST_URL", "https://api.open-meteo.com/v1/forecast"),
 )
 WEATHER_HEALTH_CHECK_LATITUDE = float(
     os.getenv("WEATHER_HEALTH_CHECK_LATITUDE", "37.77")

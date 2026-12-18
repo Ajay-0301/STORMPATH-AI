@@ -48,30 +48,28 @@ def _cache_key(prefix: str, value: str) -> str:
 
 
 def autocomplete_locations(query: str, limit: int = 5) -> List[Dict[str, Any]]:
-    """Search Nominatim for location autocomplete suggestions."""
+    """Search Open-Meteo's geocoding API for location autocomplete suggestions."""
     cleaned = (query or "").strip()
     if len(cleaned) < 2:
         return []
 
-    key = _cache_key("nominatim_ac", f"{cleaned}:{limit}")
+    key = _cache_key("geocoding", f"{cleaned}:{limit}")
     cached = cache.get(key)
     if cached is not None:
         return cached
 
-    url = settings.NOMINATIM_SEARCH_URL
+    url = settings.GEOCODING_API_URL
     params = {
-        "q": cleaned,
-        "format": "jsonv2",
-        "limit": limit,
-        "addressdetails": 1,
+        "name": cleaned,
+        "count": limit,
+        "language": "en",
+        "format": "json",
     }
-    headers = {"User-Agent": settings.NOMINATIM_USER_AGENT}
 
     try:
         resp = requests.get(
             url,
             params=params,
-            headers=headers,
             timeout=settings.API_TIMEOUT_SECONDS,
         )
         resp.raise_for_status()
@@ -81,20 +79,45 @@ def autocomplete_locations(query: str, limit: int = 5) -> List[Dict[str, Any]]:
             f"Location search service unavailable: {exc}", status_code=503
         ) from exc
 
-    results = [
-        {
-            "display_name": item.get("display_name", cleaned),
-            "lat": float(item["lat"]),
-            "lon": float(item["lon"]),
-            "type": item.get("type", "place"),
-        }
-        for item in data
-        if "lat" in item and "lon" in item
-    ]
+    if not isinstance(data, dict):
+        raise RoutingServiceError(
+            "Location search service returned an invalid response.", status_code=502
+        )
+    if data.get("error"):
+        raise RoutingServiceError(
+            f"Location search service error: {data.get('reason', 'unknown error')}",
+            status_code=502,
+        )
+
+    raw_results = data.get("results") or []
+    results = []
+    for item in raw_results:
+        if "latitude" not in item or "longitude" not in item:
+            continue
+        display_name = ", ".join(
+            part
+            for part in dict.fromkeys(
+                (
+                    item.get("name"),
+                    item.get("admin2"),
+                    item.get("admin1"),
+                    item.get("country"),
+                )
+            )
+            if part
+        )
+        results.append(
+            {
+                "display_name": display_name or cleaned,
+                "lat": float(item["latitude"]),
+                "lon": float(item["longitude"]),
+                "type": item.get("feature_code", "place"),
+            }
+        )
     cache.set(
         key,
         results,
-        timeout=settings.NOMINATIM_AUTOCOMPLETE_CACHE_TTL_SECONDS,
+        timeout=settings.GEOCODING_CACHE_TTL_SECONDS,
     )
     return results
 
@@ -184,7 +207,7 @@ def _fetch_osrm_routes(
         "geometries": "geojson",
         "steps": "false",
     }
-    headers = {"User-Agent": settings.NOMINATIM_USER_AGENT}
+    headers = {"User-Agent": settings.ROUTING_USER_AGENT}
 
     resp = requests.get(
         url,
